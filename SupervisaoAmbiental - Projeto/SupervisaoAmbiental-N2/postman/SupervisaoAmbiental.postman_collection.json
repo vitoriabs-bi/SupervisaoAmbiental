@@ -1,0 +1,1103 @@
+{
+  "info": {
+    "name": "Supervisão Ambiental N2 - FIWARE e API",
+    "description": "Coleção de documentação/testes baseada no provisionamento REAL consultado em 26/11/2026. Serviço environment, dispositivo env001, entidade EnvMonitor:001. Use primeiro as pastas somente-leitura. A pasta REPROVISIONAMENTO é apenas para instâncias novas; NÃO rode na EC2 já provisionada. A pasta CRUD usa apenas a entidade 002 e nunca deve alterar/excluir a 001. URL host: altere {{host}} para o IPv4 público atual da EC2 ao executar de seu PC, ou localhost se usar Postman na VM. O registro e o subscription JSON reproduzem o estado consultado; sua criação em um ambiente novo ainda precisa ser validada. Não inclui senhas, arquivo .env ou credenciais AWS.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "host",
+      "value": "localhost",
+      "description": "Hostname/IP da VM FIWARE. Usando Postman no computador, substituir pelo IP público atual, sem http://"
+    },
+    {
+      "key": "api_base_url",
+      "value": "https://localhost:7000",
+      "description": "URL da API ASP.NET Core em execução"
+    },
+    {
+      "key": "service",
+      "value": "environment",
+      "description": "Fiware-Service observado"
+    },
+    {
+      "key": "servicepath",
+      "value": "/",
+      "description": "Fiware-ServicePath observado"
+    },
+    {
+      "key": "apikey",
+      "value": "N2SUP",
+      "description": "API key do grupo UltraLight confirmada; não é credencial AWS"
+    },
+    {
+      "key": "device_id",
+      "value": "env001",
+      "description": "Device ID registrado no IoT Agent"
+    },
+    {
+      "key": "entity_id",
+      "value": "urn:ngsi-ld:EnvMonitor:001",
+      "description": "Entidade principal - NÃO excluir nem recriar"
+    },
+    {
+      "key": "entity_type",
+      "value": "EnvMonitor",
+      "description": "Tipo de entidade registrado"
+    },
+    {
+      "key": "demo_entity_id",
+      "value": "urn:ngsi-ld:EnvMonitor:002",
+      "description": "Entidade separada para o CRUD da apresentação"
+    },
+    {
+      "key": "sth_notify_url",
+      "value": "http://sth-comet:8666/notify",
+      "description": "URL Docker interna, não substituir por IP público"
+    },
+    {
+      "key": "lastN",
+      "value": "30",
+      "description": "Quantidade de pontos por consulta STH"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Verificações seguras (somente leitura)",
+      "description": "",
+      "item": [
+        {
+          "name": "Orion - versão",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{host}}:1026/version"
+            },
+            "description": "Verifica disponibilidade do Orion; não muda dados."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IoT Agent - versão",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{host}}:4041/iot/about"
+            },
+            "description": "Verifica disponibilidade do agente."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "STH-Comet - versão",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{host}}:8666/version"
+            },
+            "description": "Verifica disponibilidade do histórico."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Grupo FIWARE - listar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:4041/iot/services"
+            },
+            "description": "Esperado: service environment, apikey N2SUP, resource /iot/d."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dispositivo env001 - consultar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:4041/iot/devices/{{device_id}}"
+            },
+            "description": "Esperados: t/h/l, comando alert, transport MQTT."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orion - entidade principal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{entity_id}}?type={{entity_type}}"
+            },
+            "description": "Dados atuais e status do último comando (se houver)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orion - assinaturas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/subscriptions"
+            },
+            "description": "Esperada assinatura ativa para STH-Comet em http://sth-comet:8666/notify."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orion - registros de comando",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/registrations"
+            },
+            "description": "Inspeciona o registro de comando da entidade."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Histórico real (STH-Comet)",
+      "description": "",
+      "item": [
+        {
+          "name": "Histórico - temperature",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:8666/STH/v1/contextEntities/type/{{entity_type}}/id/{{entity_id}}/attributes/temperature?lastN={{lastN}}"
+            },
+            "description": "Consultar histórico. Leituras novas só aparecem após o dispositivo voltar a transmitir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Histórico - humidity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:8666/STH/v1/contextEntities/type/{{entity_type}}/id/{{entity_id}}/attributes/humidity?lastN={{lastN}}"
+            },
+            "description": "Consultar histórico. Leituras novas só aparecem após o dispositivo voltar a transmitir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Histórico - luminosity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:8666/STH/v1/contextEntities/type/{{entity_type}}/id/{{entity_id}}/attributes/luminosity?lastN={{lastN}}"
+            },
+            "description": "Consultar histórico. Leituras novas só aparecem após o dispositivo voltar a transmitir."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Alertas via FIWARE (ALTERA ESTADO)",
+      "description": "",
+      "item": [
+        {
+          "name": "Enviar alert: temperature",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{entity_id}}/attrs"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alert\": {\n    \"type\": \"command\",\n    \"value\": \"temperature\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Envia comando para Orion -> IoT Agent -> MQTT -> ESP32. Exige ESP32 conectado para confirmar execução. Evite executar durante teste da automação da API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 204\", function() { pm.expect([204]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar alert: humidity",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{entity_id}}/attrs"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alert\": {\n    \"type\": \"command\",\n    \"value\": \"humidity\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Envia comando para Orion -> IoT Agent -> MQTT -> ESP32. Exige ESP32 conectado para confirmar execução. Evite executar durante teste da automação da API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 204\", function() { pm.expect([204]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar alert: luminosity",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{entity_id}}/attrs"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alert\": {\n    \"type\": \"command\",\n    \"value\": \"luminosity\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Envia comando para Orion -> IoT Agent -> MQTT -> ESP32. Exige ESP32 conectado para confirmar execução. Evite executar durante teste da automação da API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 204\", function() { pm.expect([204]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enviar alert: normal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{entity_id}}/attrs"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alert\": {\n    \"type\": \"command\",\n    \"value\": \"normal\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Envia comando para Orion -> IoT Agent -> MQTT -> ESP32. Exige ESP32 conectado para confirmar execução. Evite executar durante teste da automação da API."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 204\", function() { pm.expect([204]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar status alert no Orion",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{entity_id}}?type={{entity_type}}&attrs=alert,alert_status,alert_info&options=keyValues"
+            },
+            "description": "Um PATCH 204 não prova recebimento no ESP32; verificar status e monitor serial."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - CRUD DEMONSTRAÇÃO (somente entidade 002)",
+      "description": "",
+      "item": [
+        {
+          "name": "CREATE - cadastrar ambiente 002",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{demo_entity_id}}\",\n  \"type\": \"{{entity_type}}\",\n  \"temperature\": {\n    \"type\": \"Number\",\n    \"value\": 24.0\n  },\n  \"humidity\": {\n    \"type\": \"Number\",\n    \"value\": 55.0\n  },\n  \"luminosity\": {\n    \"type\": \"Number\",\n    \"value\": 65.0\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Somente entidade de teste 002. Não usar para 001; se existir, remova 002 antes de recriar."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 201\", function() { pm.expect([201]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "READ - consultar ambiente 002",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{demo_entity_id}}?type={{entity_type}}"
+            },
+            "description": "Consulta a entidade de teste 002."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "UPDATE - modificar ambiente 002",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{demo_entity_id}}/attrs"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"temperature\": {\n    \"type\": \"Number\",\n    \"value\": 28.5\n  },\n  \"humidity\": {\n    \"type\": \"Number\",\n    \"value\": 62.0\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Atualização parcial do ambiente de teste 002."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 204\", function() { pm.expect([204]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE - excluir ambiente 002",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/entities/{{demo_entity_id}}?type={{entity_type}}"
+            },
+            "description": "ATENÇÃO: apaga 002. Nunca substituir a variável demo_entity_id pela entidade 001."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 204\", function() { pm.expect([204]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - API ASP.NET Core (demonstração para Rosalem)",
+      "description": "",
+      "item": [
+        {
+          "name": "API - medições atuais",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base_url}}/api/Medicoes/atuais"
+            },
+            "description": "Endpoint da API ASP.NET Core; usa Orion; API deve estar em execução."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200/404\", function() { pm.expect([200, 404]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API - histórico temperatura",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base_url}}/api/Medicoes/historico/temperature?lastN=30"
+            },
+            "description": "Endpoint que consulta o STH-Comet."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API - mensagens IoT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base_url}}/api/Mensagens?limite=30"
+            },
+            "description": "O frontend usa fetch/AJAX para atualizar as mensagens."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API - estado e médias dos alertas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base_url}}/api/Alertas/estado"
+            },
+            "description": "Distingue modo avaliado e modo do último comando."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API - limites configurados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base_url}}/api/configuracao"
+            },
+            "description": "Parâmetros usados pelo BackgroundService."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API - enviar modo manual normal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{api_base_url}}/api/Alertas"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"normal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Envia comando via API; prevalece sobre automação durante a janela de prioridade manual."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API - listar ambientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_base_url}}/api/Ambientes"
+            },
+            "description": "CRUD implementado em C# com FIWARE."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 200\", function() { pm.expect([200]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - REPROVISIONAMENTO (somente VM nova / ambiente vazio)",
+      "description": "Os corpos reproduzem os resultados consultados, mas a criação em VM zerada ainda requer validação end-to-end.",
+      "item": [
+        {
+          "name": "1. Criar grupo environment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:4041/iot/services"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"services\": [\n    {\n      \"apikey\": \"{{apikey}}\",\n      \"resource\": \"/iot/d\",\n      \"entity_type\": \"{{entity_type}}\",\n      \"autoprovision\": false\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "NÃO REEXECUTAR NA VM ATUAL: grupo já existe. Em VM nova, criar uma vez."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 201\", function() { pm.expect([201]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Registrar dispositivo env001",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:4041/iot/devices"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"devices\": [\n    {\n      \"device_id\": \"{{device_id}}\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"{{entity_id}}\",\n      \"entity_type\": \"{{entity_type}}\",\n      \"protocol\": \"PDI-IoTA-UltraLight\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"t\",\n          \"name\": \"temperature\",\n          \"type\": \"Number\"\n        },\n        {\n          \"object_id\": \"h\",\n          \"name\": \"humidity\",\n          \"type\": \"Number\"\n        },\n        {\n          \"object_id\": \"l\",\n          \"name\": \"luminosity\",\n          \"type\": \"Number\"\n        }\n      ],\n      \"commands\": [\n        {\n          \"object_id\": \"alert\",\n          \"name\": \"alert\",\n          \"type\": \"command\"\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "NÃO REEXECUTAR NA VM ATUAL: dispositivo já existe. Em VM nova, cadastrar após grupo."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 201\", function() { pm.expect([201]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Criar assinatura STH-Comet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": {
+              "raw": "http://{{host}}:1026/v2/subscriptions"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Store temperature, humidity and luminosity in STH-Comet\",\n  \"subject\": {\n    \"entities\": [\n      {\n        \"id\": \"{{entity_id}}\",\n        \"type\": \"{{entity_type}}\"\n      }\n    ],\n    \"condition\": {\n      \"attrs\": [\n        \"temperature\",\n        \"humidity\",\n        \"luminosity\"\n      ],\n      \"notifyOnMetadataChange\": true\n    }\n  },\n  \"notification\": {\n    \"attrs\": [\n      \"temperature\",\n      \"humidity\",\n      \"luminosity\"\n    ],\n    \"onlyChangedAttrs\": false,\n    \"attrsFormat\": \"normalized\",\n    \"httpCustom\": {\n      \"url\": \"{{sth_notify_url}}\",\n      \"json\": {\n        \"contextResponses\": [\n          {\n            \"contextElement\": {\n              \"id\": \"${id}\",\n              \"type\": \"${type}\",\n              \"isPattern\": \"false\",\n              \"attributes\": [\n                {\n                  \"name\": \"temperature\",\n                  \"type\": \"Number\",\n                  \"value\": \"${temperature}\"\n                },\n                {\n                  \"name\": \"humidity\",\n                  \"type\": \"Number\",\n                  \"value\": \"${humidity}\"\n                },\n                {\n                  \"name\": \"luminosity\",\n                  \"type\": \"Number\",\n                  \"value\": \"${luminosity}\"\n                }\n              ]\n            },\n            \"statusCode\": {\n              \"code\": \"200\",\n              \"reasonPhrase\": \"OK\"\n            }\n          }\n        ]\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "NÃO REEXECUTAR NA VM ATUAL: assinatura ativa já existe. Em VM nova, cadastrar após a entidade ser criada; a URL é INTERNA à rede Docker."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP esperado 201\", function() { pm.expect([201]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+digraph Arquitetura {
+  graph [fontname="DejaVu Sans", fontsize=19, label="SUPERVISÃO AMBIENTAL IoT  |  Arquitetura de dados e comandos\nESP32 · FIWARE · AWS EC2 · ASP.NET Core", labelloc=t, labeljust=c, rankdir=LR, nodesep=0.26, ranksep=0.50, pad=0.28, bgcolor="#FBFDFF", splines=polyline, compound=true, newrank=true];
+  node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#BFD1E4", penwidth=1.5, fontname="DejaVu Sans", fontsize=12, fontcolor="#1E3246", margin="0.16,0.13"];
+  edge [color="#2474B8", fontcolor="#274D70", penwidth=1.9, arrowsize=0.65, fontname="DejaVu Sans", fontsize=9];
+
+  subgraph cluster_telemetria {
+    label="MEDIÇÕES E HISTÓRICO"; fontsize=15; fontname="DejaVu Sans"; fontcolor="#236A9D"; color="#B6D5EA"; fillcolor="#ECF6FD"; style="rounded,filled"; penwidth=1.2;
+    d1 [label="ESP32\nDHT11 · LDR",fillcolor="#DBF3EE",color="#4DBDAA"];
+    m1 [label="Mosquitto\nMQTT :1883"];
+    i1 [label="IoT Agent\nUltraLight"];
+    o1 [label="Orion :1026\nMongoDB de contexto",fillcolor="#DCEAFF"];
+    s1 [label="STH-Comet\nHistórico :8666"];
+    h1 [label="MongoDB\nHistórico",fillcolor="#F8EBD9",color="#E4C08C"];
+    d1 -> m1 [label="MQTT"];
+    m1 -> i1;
+    i1 -> o1 [label="NGSI-v2"];
+    o1 -> s1 [label="notificação"];
+    s1 -> h1;
+  }
+  subgraph cluster_comandos {
+    label="DECISÃO E COMANDOS DE ALERTA"; fontsize=15; fontname="DejaVu Sans"; fontcolor="#A46322"; color="#EAC9A2"; fillcolor="#FFF7ED"; style="rounded,filled"; penwidth=1.2;
+    w2 [label="Dashboard\nmanual / configuração",fillcolor="#E5F2FF"];
+    a2 [label="API + BackgroundService\nMédias · limites",fillcolor="#E5F2FF"];
+    o2 [label="Orion\nPATCH alert"];
+    i2 [label="IoT Agent"];
+    m2 [label="Mosquitto\nMQTT :1883"];
+    d2 [label="ESP32\nLED · buzzer · OLED",fillcolor="#DBF3EE",color="#4DBDAA"];
+    w2 -> a2 [label="HTTP/AJAX"];
+    a2 -> o2 [label="NGSI-v2"];
+    o2 -> i2;
+    i2 -> m2 [label="comando"];
+    m2 -> d2;
+  }
+  subgraph cluster_consulta {
+    label="CONSULTAS DA APLICAÇÃO"; fontsize=15; fontname="DejaVu Sans"; fontcolor="#287767"; color="#B9DCD6"; fillcolor="#EFFAF6"; style="rounded,filled"; penwidth=1.2;
+    cs [label="Orion :1026\nSTH-Comet :8666",fillcolor="#FFFFFF"];
+    ca [label="API ASP.NET Core\nGET + médias",fillcolor="#E5F2FF"];
+    cw [label="Dashboard\n3 gráficos · CRUD · AJAX",fillcolor="#E5F2FF"];
+    cs -> ca [label="HTTP/JSON"];
+    ca -> cw [label="fetch / AJAX"];
+  }
+  d1 -> w2 [style=invis,weight=0];
+}
