@@ -171,11 +171,8 @@ A tabela descreve os pinos **configurados no código**. O diagrama elétrico da 
 
 **Montagem eletrônica:**
 
-![Montagem eletrônica com ESP32, sensores e OLED](docs/evidencias/montagem-eletronica.jpg)
+<img width="1200" height="1600" alt="Montagem" src="https://github.com/user-attachments/assets/53d25025-77a3-4f38-a626-3d74bbdc4fbf" />
 
-**Protótipo encapsulado:**
-
-![Estação de supervisão ambiental em caixa preta, com OLED, DHT11 e buzzer visíveis](docs/evidencias/prototipo-encapsulado.jpg)
 
 **Simulação no Wokwi:**
 
