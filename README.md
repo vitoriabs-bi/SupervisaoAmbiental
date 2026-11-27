@@ -74,8 +74,6 @@ O projeto utiliza FIWARE em uma instância EC2 do AWS Learner Lab. O **Orion Con
 
 O **diagrama de arquitetura** mostra o caminho das medições e dos comandos entre ESP32, FIWARE na EC2, banco de dados e aplicação web. **Não é a mesma coisa que o diagrama elétrico** do Wokwi (`device/diagram.json`), que representa fios, componentes e pinos.
 
-![Diagrama de arquitetura com fluxo de telemetria e comandos](docs/diagrama-arquitetura.png)
-
 [Ver diagrama em alta qualidade (SVG)](docs/diagrama-arquitetura.svg) · [Baixar fonte editável do diagrama (Graphviz DOT)](docs/diagrama-arquitetura.dot)
 
 O diagrama detalhado em Mermaid abaixo também pode ser visualizado e editado diretamente pelo GitHub:
@@ -171,8 +169,7 @@ A tabela descreve os pinos **configurados no código**. O diagrama elétrico da 
 
 **Montagem eletrônica:**
 
-<img width="1200" height="1600" alt="Montagem" src="https://github.com/user-attachments/assets/53d25025-77a3-4f38-a626-3d74bbdc4fbf" />
-
+<img width="712" height="814" alt="Montagem" src="https://github.com/user-attachments/assets/e94a41f7-ecb0-4f23-97c0-1edc18dacd1d" />
 
 **Simulação no Wokwi:**
 
