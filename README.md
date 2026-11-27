@@ -176,7 +176,8 @@ A tabela descreve os pinos **configurados no código**. O diagrama elétrico da 
 
 **Simulação no Wokwi:**
 
-![Simulação da estação de supervisão ambiental no Wokwi](docs/evidencias/wokwi.png)
+<img width="862" height="466" alt="wokwi" src="https://github.com/user-attachments/assets/f3d58c41-4e61-47ac-93f2-5f78141acb67" />
+
 
 ### 4.4 Conversão da luminosidade
 
@@ -718,7 +719,9 @@ São ignorados pelo Git arquivos locais e sensíveis, como `bin/`, `obj/`, `.vs/
 
 O protótipo foi montado em uma **caixa preta**, com o DHT11, a abertura do buzzer e o display OLED visíveis na face frontal. Há ainda uma abertura lateral para interação do dispositivo com o ambiente. O encapsulamento reúne os componentes e facilita sua apresentação.
 
-![Protótipo da estação com encapsulamento](docs/evidencias/prototipo-encapsulado.jpg)
+<img width="862" height="466" alt="wokwi" src="https://github.com/user-attachments/assets/cda2e439-ccf5-48ba-ace9-377197e3452d" />
+<img width="712" height="814" alt="Montagem" src="https://github.com/user-attachments/assets/c5d715d4-eedf-457c-ae88-96f278e17744" />
+
 
 A evolução da montagem está registrada em [`docs/evidencias/montagem-eletronica.jpg`](docs/evidencias/montagem-eletronica.jpg). **Montagem física:** Manuela Lima de Oliveira. **Design do produto:** Arnaldo José Costa Júnior.
 
