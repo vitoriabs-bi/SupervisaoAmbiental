@@ -1,5 +1,5 @@
 [README.md](https://github.com/user-attachments/files/35489297/README.md)
-# Supervisão Ambiental IoT — Projeto N2
+# Supervisão Ambiental IoT - Projeto N2
 
 **ESP32 + FIWARE (Orion, IoT Agent UltraLight, STH-Comet, Mosquitto e MongoDB) + API ASP.NET Core + dashboard web**
 
