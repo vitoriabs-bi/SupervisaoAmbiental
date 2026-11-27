@@ -716,7 +716,6 @@ São ignorados pelo Git arquivos locais e sensíveis, como `bin/`, `obj/`, `.vs/
 
 O protótipo foi montado em uma **caixa preta**, com o DHT11, a abertura do buzzer e o display OLED visíveis na face frontal. Há ainda uma abertura lateral para interação do dispositivo com o ambiente. O encapsulamento reúne os componentes e facilita sua apresentação.
 
-<img width="862" height="466" alt="wokwi" src="https://github.com/user-attachments/assets/cda2e439-ccf5-48ba-ace9-377197e3452d" />
 <img width="712" height="814" alt="Montagem" src="https://github.com/user-attachments/assets/c5d715d4-eedf-457c-ae88-96f278e17744" />
 
 
