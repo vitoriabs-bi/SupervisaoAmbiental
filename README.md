@@ -48,7 +48,7 @@ O projeto utiliza FIWARE em uma instância EC2 do AWS Learner Lab. O **Orion Con
 | Renan Alexandre Pereira | 082240016 | Configuração da VM AWS/FIWARE, Wokwi, Postman, firmware e API ASP.NET Core |
 | Vitória Barbosa da Silva | 082240030 | Documentação, README e organização para publicação no GitHub |
 
-**Perfis GitHub informados:** [Arnaldo](https://github.com/CopilotArnaldo) · [Bianca](https://github.com/biawingss) · [Renan](https://github.com/renan-alexandrep) · [Vitória](https://github.com/vitoriabs-bi).
+**Perfis GitHub:** [Arnaldo](https://github.com/CopilotArnaldo) · [Bianca](https://github.com/biawingss) · [Renan](https://github.com/renan-alexandrep) · [Vitória](https://github.com/vitoriabs-bi) · [Manuela] (https://github.com/manuelahardware).
 
 **Simulação de apoio:** [Projeto no Wokwi](https://wokwi.com/projects/480965738986858497).  
 **Base da infraestrutura:** [FIWARE Made Simple](https://github.com/fabiocabrini/fiware-made-simple), do Prof. Fábio Cabrini.
